@@ -1,0 +1,94 @@
+# ComfyUI Installation Directories
+ComfyUI/
+ComfyUI-Setup/
+/ComfyUI-*
+
+# Python Virtual Environment
+venv/
+env/
+ENV/
+.venv
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# IDE and Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+*.sublime-project
+*.sublime-workspace
+
+# OS Files
+.DS_Store
+.AppleDouble
+.LSOverride
+*.lnk
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Temporary Files
+*.tmp
+*.bak
+*.backup
+*.temp
+
+# Models and Large Files
+*.onnx
+*.pth
+*.pt
+*.safetensors
+models/
+checkpoints/
+
+# User-specific files
+.env
+.env.local
+config.local.json
+
+# Build artifacts
+dist/
+build/
+*.whl
+
+# Test coverage
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Node modules (if any)
+node_modules/
+npm-debug.log
+
+# Misc
+.DS_Store
+*.swp
+*.swo
+*~
+.vscode/settings.json
