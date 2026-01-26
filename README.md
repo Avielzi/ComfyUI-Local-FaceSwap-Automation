@@ -29,15 +29,7 @@
 
 ---
 
-## Video Demonstration
 
-Watch this short video for a complete walkthrough of the installation process and a demonstration of the basic face swap workflow in ComfyUI.
-
-> **NOTE**: Please replace the placeholder link below with your actual video link and thumbnail image.
-
-[![Video Thumbnail Placeholder](https://img.youtube.com/vi/YOUR_VIDEO_ID/0.jpg)](YOUR_VIDEO_LINK)
-
----
 
 ## Why a Sandboxed Environment?
 
