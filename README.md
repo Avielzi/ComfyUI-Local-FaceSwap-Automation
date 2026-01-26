@@ -91,6 +91,30 @@ Find pre-configured workflows in the `workflows/` directory:
 *   🖼️ **[Basic Face Swap](workflows/basic_faceswap.json)**: Simple image-to-image workflow.
 *   🎞️ **[Video Face Swap](workflows/video_faceswap.json)**: Advanced video processing workflow.
 
+### 🎨 Interactive Workflow Visualizer
+
+Explore and edit ComfyUI workflows interactively with our **live visualizer**:
+
+[![ComfyUI Workflow Visualizer](docs/visualizer-preview.png)](https://avielzi.github.io/ComfyUI-Local-FaceSwap-Automation/)
+
+**Features:**
+- 🔍 **Zoom & Pan**: Explore complex workflows with smooth navigation
+- ✏️ **Edit JSON**: Modify workflow configurations in real-time
+- 🔄 **Multiple Workflows**: Switch between basic and video processing examples
+- 🎯 **Visual Flow**: See data connections between nodes with color-coded types
+- 📋 **Node Details**: Inspect parameters and configurations for each node
+
+**[👉 Open Visualizer](https://avielzi.github.io/ComfyUI-Local-FaceSwap-Automation/)**
+
+---
+
+## 🔗 Resources
+
+*   📚 [ComfyUI Documentation](https://github.com/comfyanonymous/ComfyUI)
+*   🎭 [ReActor Face Swap](https://github.com/Gourieff/comfyui-reactor-node)
+*   🎬 [VideoHelperSuite](https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite)
+*   🎨 [Workflow Visualizer](https://avielzi.github.io/ComfyUI-Local-FaceSwap-Automation/)
+
 ---
 
 **Built by Aviel.AI ❤️ for local AI enthusiasts and privacy advocates.**
