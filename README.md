@@ -1,4 +1,4 @@
-# ComfyUI Local Face Swap Automation
+# 🎭 ComfyUI Local Face Swap Automation
 
 **[עברית](README.he.md) | English**
 
@@ -12,127 +12,84 @@
 
 ---
 
-## Overview
+## 🌟 Overview
 
 **ComfyUI Local Face Swap Automation** is a production-ready, secure automation solution for deploying a **sandboxed, local ComfyUI environment** on Windows with integrated Face Swap (ReActor) and Video Processing (VHS) capabilities.
 
-### Key Features
+### 🚀 Key Features
 
-- **🔒 Zero-Cost Local Execution**: All processing happens on your machine—no cloud dependencies, no API costs.
-- **🛡️ Sandboxed Environment**: Isolated Python virtual environment (venv) prevents system-wide pollution.
-- **⚡ One-Click Setup**: PowerShell automation script handles all prerequisites, dependencies, and configuration.
-- **🎭 Face Swap Ready**: Pre-configured ReActor node with automatic `inswapper_128.onnx` model download.
-- **🎬 Video Support**: ComfyUI-VideoHelperSuite (VHS) for advanced video processing workflows.
-- **🔍 Transparent & Auditable**: All scripts are clean, well-commented, and designed for system administrators.
-- **📋 Production-Grade Error Handling**: Comprehensive validation, status reporting, and troubleshooting guidance.
-- **🚀 NVIDIA GPU Optimized**: Leverages CUDA for accelerated inference (RTX/GTX series).
-
----
-
-
-
-## Why a Sandboxed Environment?
-
-This project uses a sandboxed environment (Python Virtual Environment - `venv`) to ensure a clean, stable, and secure setup:
-
-- **No System Pollution**: All dependencies (including large AI libraries) are installed only within the project folder, leaving your main Windows Python installation untouched.
-- **Easy Cleanup**: To uninstall, simply delete the project folder. No registry entries or system files are affected.
-- **Version Isolation**: Prevents conflicts with other Python projects on your machine.
+| Feature | Description |
+| :--- | :--- |
+| **🔒 Zero-Cost Local** | All processing happens on your machine—no cloud dependencies, no API costs. |
+| **🛡️ Sandboxed** | Isolated Python virtual environment (venv) prevents system-wide pollution. |
+| **⚡ One-Click Setup** | PowerShell automation script handles all prerequisites and configuration. |
+| **🎭 Face Swap Ready** | Pre-configured ReActor node with automatic model download. |
+| **🎬 Video Support** | ComfyUI-VideoHelperSuite (VHS) for advanced video processing. |
+| **🚀 NVIDIA Optimized** | Leverages CUDA for accelerated inference (RTX/GTX series). |
 
 ---
 
-## Quick Start
+## 🛡️ Why a Sandboxed Environment?
 
-### Prerequisites
+This project is built with a **Security-First** approach using a sandboxed Python environment.
 
-Before running the setup script, ensure your Windows machine has:
+> ### 💡 What does "Sandboxed" mean?
+> It means the entire installation is **contained within its own folder**. It does not touch your system's global Python settings, does not install registry keys, and can be completely removed by simply deleting the folder.
 
-- **Git** (v2.0+) — [Download](https://git-scm.com/download/win)
-- **Python 3.10+** — [Download](https://www.python.org/downloads/)
-- **Administrator Privileges** — Required for virtual environment setup.
-- **NVIDIA GPU** (optional but recommended) — For accelerated face swap processing.
-
-### Installation
-
-1. **Clone this repository**:
-   ```powershell
-   git clone https://github.com/Avielzi/ComfyUI-Local-FaceSwap-Automation.git
-   cd ComfyUI-Local-FaceSwap-Automation
-   ```
-
-2. **Run the setup script** (as Administrator):
-   ```powershell
-   # Right-click PowerShell → Run as Administrator
-   Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
-   .\setup_safe.ps1
-   ```
-
-3. **Wait for installation** (~10-15 minutes depending on internet speed):
-   - Git clones ComfyUI, ReActor, and VHS repositories.
-   - Creates isolated Python virtual environment.
-   - Installs all dependencies.
-   - Downloads the `inswapper_128.onnx` face swap model.
-
-4. **Launch ComfyUI**:
-   ```powershell
-   .\run_ui.bat
-   ```
-   - Browser opens automatically to `http://127.0.0.1:8188`.
+| Benefit | Why it matters |
+| :--- | :--- |
+| **No System Pollution** | Your main Windows Python installation remains untouched and clean. |
+| **Zero Conflicts** | Prevents issues with other AI tools or Python projects on your machine. |
+| **Easy Cleanup** | To uninstall, just delete the folder. No "leftovers" in your system. |
+| **Stability** | Uses fixed versions of libraries to ensure it works every time. |
 
 ---
 
-## Workflows & Examples
+## 🎬 Advanced Video Processing
 
-We have included pre-configured workflows to get you started quickly. You can find them in the `workflows/` directory:
+The system comes pre-integrated with **VideoHelperSuite (VHS)**, allowing you to perform high-quality face swaps on entire video files.
 
-- **[Basic Face Swap](workflows/basic_faceswap.json)**: A simple image-to-image face swap workflow.
-- **[Video Face Swap](workflows/video_faceswap.json)**: Advanced workflow for swapping faces in video files using VHS.
-
-### How to use:
-1. Open ComfyUI.
-2. Drag and drop the JSON file from the `workflows/` folder into the ComfyUI interface.
-3. Upload your source face and target image/video.
-4. Click **Queue Prompt**.
+*   **Frame-by-Frame Processing**: Seamlessly swap faces across thousands of frames.
+*   **Audio Preservation**: Keeps the original audio from your source video.
+*   **High Performance**: Optimized for NVIDIA GPUs to handle video rendering efficiently.
 
 ---
 
-## File Structure
+## ⚡ Quick Start
 
-```
-ComfyUI-Local-FaceSwap-Automation/
-├── setup_safe.ps1              # Main installation script (PowerShell)
-├── run_ui.bat                  # UI launcher script (Batch)
-├── README.md                   # English documentation
-├── README.he.md                # Hebrew documentation
-├── LICENSE                     # MIT License
-├── workflows/                  # Pre-configured ComfyUI workflows
-│   ├── basic_faceswap.json     # Image-to-image workflow
-│   └── video_faceswap.json     # Video processing workflow
-└── scripts/
-    ├── setup_safe.ps1          # Source script
-    └── run_ui.bat              # Source script
-```
+### 📋 Prerequisites
 
----
+*   **Git** (v2.0+) — [Download](https://git-scm.com/download/win)
+*   **Python 3.10+** — [Download](https://www.python.org/downloads/)
+*   **NVIDIA GPU** (Recommended) — For accelerated processing.
 
-## Troubleshooting
+### 🛠️ Installation
 
-### Common Issues
+1.  **Clone this repository**:
+    ```powershell
+    git clone https://github.com/Avielzi/ComfyUI-Local-FaceSwap-Automation.git
+    cd ComfyUI-Local-FaceSwap-Automation
+    ```
 
-**Q: "Administrator privileges required" error**
-- **Solution**: Right-click PowerShell → "Run as Administrator".
+2.  **Run the setup script** (as Administrator):
+    ```powershell
+    # Right-click PowerShell → Run as Administrator
+    .\setup_safe.ps1
+    ```
 
-**Q: "Git is not installed or not in PATH"**
-- **Solution**: Install Git from [git-scm.com](https://git-scm.com/download/win) and restart PowerShell.
-
-**Q: "Python 3.10+ is required"**
-- **Solution**: Install Python 3.10+ from [python.org](https://www.python.org/downloads/). During installation, check "Add Python to PATH".
+3.  **Launch ComfyUI**:
+    ```powershell
+    .\run_ui.bat
+    ```
 
 ---
 
-## License
+## 📂 Workflows & Examples
 
-This project is licensed under the **MIT License** — see [LICENSE](LICENSE) for details.
+Find pre-configured workflows in the `workflows/` directory:
+
+*   🖼️ **[Basic Face Swap](workflows/basic_faceswap.json)**: Simple image-to-image workflow.
+*   🎞️ **[Video Face Swap](workflows/video_faceswap.json)**: Advanced video processing workflow.
 
 ---
 
