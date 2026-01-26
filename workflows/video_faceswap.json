@@ -1,4 +1,38 @@
-{
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { MousePointer2, Move, ZoomIn, ZoomOut, Maximize, Upload, ChevronDown, ChevronUp, FileJson } from 'lucide-react';
+
+// --- Types ---
+
+type LinkData = [number, number, number, number, number, string]; // [id, origin_id, origin_slot, target_id, target_slot, type]
+
+interface NodeData {
+  id: number;
+  type: string;
+  pos: [number, number];
+  size: [number, number];
+  flags: Record<string, any>;
+  order: number;
+  mode: number;
+  inputs?: Array<{ name: string; type: string; link: number | null }>;
+  outputs?: Array<{ name: string; type: string; links: number[] | null; slot_index?: number }>;
+  properties: Record<string, any>;
+  widgets_values?: any[] | Record<string, any>;
+}
+
+interface GraphData {
+  last_node_id: number;
+  last_link_id: number;
+  nodes: NodeData[];
+  links: LinkData[];
+  groups: any[];
+  config: any;
+  extra: any;
+  version: number;
+}
+
+// --- Default Data (From Prompt) ---
+
+const DEFAULT_GRAPH: GraphData = {
   "last_node_id": 4,
   "last_link_id": 3,
   "nodes": [
@@ -11,8 +45,8 @@
       "order": 0,
       "mode": 0,
       "outputs": [
-        { "name": "IMAGE", "type": "IMAGE", "links": [1], "shape": 3, "slot_index": 0 },
-        { "name": "MASK", "type": "MASK", "links": null, "shape": 3 }
+        { "name": "IMAGE", "type": "IMAGE", "links": [1], "slot_index": 0 },
+        { "name": "MASK", "type": "MASK", "links": null }
       ],
       "properties": { "Node name for S&R": "LoadImage" },
       "widgets_values": ["source_face.png", "image"]
@@ -26,9 +60,9 @@
       "order": 1,
       "mode": 0,
       "outputs": [
-        { "name": "IMAGE", "type": "IMAGE", "links": [2], "shape": 3, "slot_index": 0 },
-        { "name": "frame_count", "type": "INT", "links": [], "shape": 3, "slot_index": 1 },
-        { "name": "audio", "type": "VHS_AUDIO", "links": [3], "shape": 3, "slot_index": 2 }
+        { "name": "IMAGE", "type": "IMAGE", "links": [2], "slot_index": 0 },
+        { "name": "frame_count", "type": "INT", "links": [], "slot_index": 1 },
+        { "name": "audio", "type": "VHS_AUDIO", "links": [3], "slot_index": 2 }
       ],
       "properties": { "Node name for S&R": "VHS_LoadVideo" },
       "widgets_values": {
@@ -54,8 +88,8 @@
         { "name": "face_model", "type": "FACE_MODEL", "link": null }
       ],
       "outputs": [
-        { "name": "IMAGE", "type": "IMAGE", "links": [4], "shape": 3, "slot_index": 0 },
-        { "name": "FACE_MODEL", "type": "FACE_MODEL", "links": null, "shape": 3 }
+        { "name": "IMAGE", "type": "IMAGE", "links": [4], "slot_index": 0 },
+        { "name": "FACE_MODEL", "type": "FACE_MODEL", "links": null }
       ],
       "properties": { "Node name for S&R": "ReActorFaceSwap" },
       "widgets_values": [
@@ -106,4 +140,466 @@
   "config": {},
   "extra": {},
   "version": 0.4
+};
+
+// --- Colors & Styles ---
+
+const TYPE_COLORS: Record<string, string> = {
+  "IMAGE": "#a855f7", // Purple
+  "MASK": "#64748b",  // Slate
+  "INT": "#22c55e",   // Green
+  "FLOAT": "#22c55e",
+  "STRING": "#eab308", // Yellow
+  "LATENT": "#ec4899", // Pink
+  "VHS_AUDIO": "#06b6d4", // Cyan
+  "FACE_MODEL": "#f97316", // Orange
+  "default": "#94a3b8"
+};
+
+const getSlotColor = (type: string) => TYPE_COLORS[type] || TYPE_COLORS.default;
+
+// --- Helper Components ---
+
+const Socket = ({ 
+  type, 
+  name, 
+  isConnected, 
+  side, 
+  nodeId, 
+  slotIndex, 
+  onRegister 
+}: { 
+  type: string, 
+  name: string, 
+  isConnected: boolean, 
+  side: 'input' | 'output', 
+  nodeId: number, 
+  slotIndex: number,
+  onRegister: (id: string, el: HTMLElement) => void
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
+  
+  useEffect(() => {
+    if (ref.current) {
+      const id = `${nodeId}-${side}-${slotIndex}`;
+      onRegister(id, ref.current);
+    }
+  }, [nodeId, side, slotIndex, onRegister]);
+
+  return (
+    <div className={`flex items-center gap-2 ${side === 'input' ? 'flex-row' : 'flex-row-reverse'} h-6`}>
+      <div 
+        ref={ref}
+        className={`w-3 h-3 rounded-full border border-gray-800 transition-colors duration-200`}
+        style={{ backgroundColor: getSlotColor(type) }}
+        title={`${type}: ${name}`}
+      />
+      <span className="text-xs text-gray-300 font-mono tracking-tight capitalize opacity-90 truncate max-w-[120px]">
+        {name}
+      </span>
+    </div>
+  );
+};
+
+const NodeWidget = ({ value, label }: { value: any, label?: string }) => {
+  let displayValue = String(value);
+  if (typeof value === 'boolean') displayValue = value ? 'True' : 'False';
+  if (typeof value === 'object' && value !== null) displayValue = JSON.stringify(value);
+
+  return (
+    <div className="flex flex-col gap-1 mb-2 px-1">
+      {label && <span className="text-[10px] uppercase text-gray-500 font-bold">{label}</span>}
+      <div className="bg-[#1a1a1a] rounded px-2 py-1 text-xs text-gray-300 border border-gray-700 font-mono truncate">
+        {displayValue}
+      </div>
+    </div>
+  );
+};
+
+// --- Main Node Component ---
+
+const Node = React.memo(({ data, scale, onRegisterSocket, onDragStart }: { 
+  data: NodeData, 
+  scale: number, 
+  onRegisterSocket: (id: string, el: HTMLElement) => void,
+  onDragStart: (e: React.MouseEvent, id: number) => void
+}) => {
+  const { id, type, pos, size, inputs = [], outputs = [], widgets_values, properties } = data;
+  
+  // Parse widgets
+  const renderWidgets = () => {
+    if (!widgets_values) return null;
+
+    if (Array.isArray(widgets_values)) {
+      return widgets_values.map((val, idx) => (
+        <NodeWidget key={idx} value={val} label={`Param ${idx + 1}`} />
+      ));
+    } else if (typeof widgets_values === 'object') {
+      return Object.entries(widgets_values).map(([key, val]) => (
+        <NodeWidget key={key} value={val} label={key} />
+      ));
+    }
+    return null;
+  };
+
+  return (
+    <div
+      className="absolute bg-[#353535] rounded-lg shadow-xl border border-gray-600 flex flex-col overflow-hidden select-none hover:border-gray-400 transition-colors duration-200"
+      style={{
+        left: pos[0],
+        top: pos[1],
+        width: size[0],
+        height: Math.max(size[1], 100), // Enforce min height
+        transformOrigin: '0 0',
+      }}
+    >
+      {/* Header */}
+      <div 
+        className="h-8 bg-[#2a2a2a] border-b border-gray-600 flex items-center justify-between px-3 cursor-grab active:cursor-grabbing"
+        onMouseDown={(e) => onDragStart(e, id)}
+      >
+        <span className="font-semibold text-gray-200 text-sm truncate" title={type}>
+          {properties?.["Node name for S&R"] || type}
+        </span>
+        <span className="text-[10px] text-gray-500 font-mono">#{id}</span>
+      </div>
+
+      {/* Body */}
+      <div className="flex-1 flex flex-col p-2 gap-3 relative">
+        {/* I/O Container */}
+        <div className="flex justify-between gap-4">
+          {/* Inputs (Left) */}
+          <div className="flex flex-col gap-1 flex-1 min-w-0">
+            {inputs.map((input, idx) => (
+              <Socket 
+                key={`${id}-in-${idx}`}
+                nodeId={id}
+                slotIndex={idx}
+                type={input.type} 
+                name={input.name} 
+                isConnected={input.link !== null} 
+                side="input"
+                onRegister={onRegisterSocket}
+              />
+            ))}
+          </div>
+
+          {/* Outputs (Right) */}
+          <div className="flex flex-col gap-1 items-end flex-1 min-w-0">
+            {outputs.map((output, idx) => (
+              <Socket 
+                key={`${id}-out-${idx}`}
+                nodeId={id}
+                slotIndex={idx}
+                type={output.type} 
+                name={output.name} 
+                isConnected={!!(output.links && output.links.length > 0)} 
+                side="output"
+                onRegister={onRegisterSocket}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Widgets Area */}
+        {widgets_values && (
+          <div className="mt-2 pt-2 border-t border-gray-600/50">
+            <div className="flex flex-col gap-1">
+              {renderWidgets()}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+});
+
+Node.displayName = 'Node';
+
+// --- Main App Component ---
+
+export default function ComfyUIVisualizer() {
+  const [graph, setGraph] = useState<GraphData>(DEFAULT_GRAPH);
+  const [transform, setTransform] = useState({ x: 0, y: 0, scale: 1 });
+  const [isJsonOpen, setIsJsonOpen] = useState(false);
+  const [jsonInput, setJsonInput] = useState(JSON.stringify(DEFAULT_GRAPH, null, 2));
+
+  // Node Dragging State
+  const [draggingNode, setDraggingNode] = useState<{ id: number, startX: number, startY: number, initialNodePos: [number, number] } | null>(null);
+  // Canvas Panning State
+  const [panning, setPanning] = useState<{ startX: number, startY: number, initialTransform: { x: number, y: number } } | null>(null);
+  
+  // Socket Registry for Line Drawing
+  const socketRegistry = useRef<Record<string, HTMLElement>>({});
+  // Force re-render for lines when nodes move
+  const [, setTick] = useState(0); 
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Update JSON input when graph changes (from dragging)
+  useEffect(() => {
+    setJsonInput(JSON.stringify(graph, null, 2));
+  }, [graph]);
+
+  // --- Handlers ---
+
+  const handleRegisterSocket = useCallback((id: string, el: HTMLElement) => {
+    socketRegistry.current[id] = el;
+    setTick(t => t + 1); // Trigger render to draw lines initially
+  }, []);
+
+  const handleZoom = (delta: number) => {
+    setTransform(prev => ({
+      ...prev,
+      scale: Math.min(Math.max(prev.scale + delta, 0.1), 3)
+    }));
+  };
+
+  const handleWheel = (e: React.WheelEvent) => {
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault();
+      handleZoom(e.deltaY > 0 ? -0.1 : 0.1);
+    }
+  };
+
+  // --- Canvas Interaction (Pan & Drag) ---
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    if (e.button === 1 || (e.button === 0 && e.shiftKey)) { // Middle click or Shift+Click to pan
+      e.preventDefault();
+      setPanning({
+        startX: e.clientX,
+        startY: e.clientY,
+        initialTransform: { ...transform }
+      });
+    }
+  };
+
+  const handleNodeDragStart = (e: React.MouseEvent, id: number) => {
+    e.stopPropagation();
+    const node = graph.nodes.find(n => n.id === id);
+    if (!node) return;
+    
+    setDraggingNode({
+      id,
+      startX: e.clientX,
+      startY: e.clientY,
+      initialNodePos: [...node.pos] as [number, number]
+    });
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (panning) {
+      const dx = e.clientX - panning.startX;
+      const dy = e.clientY - panning.startY;
+      setTransform({
+        ...panning.initialTransform,
+        x: panning.initialTransform.x + dx,
+        y: panning.initialTransform.y + dy
+      });
+    }
+
+    if (draggingNode) {
+      const dx = (e.clientX - draggingNode.startX) / transform.scale;
+      const dy = (e.clientY - draggingNode.startY) / transform.scale;
+      
+      const newPos: [number, number] = [
+        Math.round(draggingNode.initialNodePos[0] + dx),
+        Math.round(draggingNode.initialNodePos[1] + dy)
+      ];
+
+      setGraph(prev => ({
+        ...prev,
+        nodes: prev.nodes.map(n => n.id === draggingNode.id ? { ...n, pos: newPos } : n)
+      }));
+    }
+  };
+
+  const handleMouseUp = () => {
+    setPanning(null);
+    setDraggingNode(null);
+  };
+
+  // --- Link Rendering Calculation ---
+
+  const renderLinks = useMemo(() => {
+    if (!containerRef.current) return null;
+    
+    // Get container offset to normalize coordinates
+    const containerRect = containerRef.current.getBoundingClientRect();
+
+    return graph.links.map((link) => {
+      const [linkId, originId, originSlot, targetId, targetSlot, type] = link;
+      
+      const sourceKey = `${originId}-output-${originSlot}`;
+      const targetKey = `${targetId}-input-${targetSlot}`;
+
+      const sourceEl = socketRegistry.current[sourceKey];
+      const targetEl = socketRegistry.current[targetKey];
+
+      if (!sourceEl || !targetEl) return null;
+
+      const sRect = sourceEl.getBoundingClientRect();
+      const tRect = targetEl.getBoundingClientRect();
+
+      // Calculate coordinates relative to the transform container (taking zoom/pan into account)
+      // We actually want coordinates relative to the origin (0,0) of the scaled/translated div
+      // But since the SVG is INSIDE the transformed div, we just need coordinates relative to that div's origin.
+      // Wait, DOM elements are transformed. getBoundingClientRect gives viewport coords.
+      
+      // We need to inverse the transform to get back to "graph local" coordinates.
+      // X_local = (X_screen - Container_Screen_X - Pan_X) / Scale
+      
+      const getLocalCoords = (rect: DOMRect) => {
+        // Center of the dot
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+
+        return {
+          x: (cx - containerRect.left - transform.x) / transform.scale,
+          y: (cy - containerRect.top - transform.y) / transform.scale
+        };
+      };
+
+      const start = getLocalCoords(sRect);
+      const end = getLocalCoords(tRect);
+
+      // Bezier Control Points
+      const dist = Math.abs(end.x - start.x);
+      const cp1 = { x: start.x + Math.max(dist * 0.5, 50), y: start.y };
+      const cp2 = { x: end.x - Math.max(dist * 0.5, 50), y: end.y };
+
+      const pathData = `M ${start.x} ${start.y} C ${cp1.x} ${cp1.y}, ${cp2.x} ${cp2.y}, ${end.x} ${end.y}`;
+      const color = getSlotColor(type);
+
+      return (
+        <g key={linkId}>
+          {/* Background thick line for better visibility */}
+          <path d={pathData} stroke="#101010" strokeWidth="5" fill="none" />
+          {/* Foreground colored line */}
+          <path d={pathData} stroke={color} strokeWidth="2" fill="none" />
+        </g>
+      );
+    });
+  }, [graph, transform, socketRegistry.current /* Implicitly depends on drag via rects changing, handled by re-render */]);
+
+  // Load JSON handler
+  const handleLoadJson = () => {
+    try {
+      const parsed = JSON.parse(jsonInput);
+      if (!parsed.nodes || !parsed.links) throw new Error("Invalid format");
+      setGraph(parsed);
+      setTransform({ x: 0, y: 0, scale: 1 }); // Reset view
+      setIsJsonOpen(false);
+      // Wait a tick for DOM to update then refresh lines
+      setTimeout(() => setTick(t => t + 1), 100);
+    } catch (e) {
+      alert("Invalid ComfyUI JSON format");
+    }
+  };
+
+  return (
+    <div className="flex flex-col h-screen w-full bg-[#1e1e1e] text-gray-200 font-sans overflow-hidden">
+      
+      {/* Toolbar */}
+      <div className="h-12 bg-[#2d2d2d] border-b border-gray-700 flex items-center justify-between px-4 z-10 shadow-md">
+        <div className="flex items-center gap-3">
+          <span className="font-bold text-purple-400 text-lg flex items-center gap-2">
+            <Maximize className="w-5 h-5" />
+            ComfyUI Viz
+          </span>
+          <div className="h-5 w-[1px] bg-gray-600 mx-2" />
+          <button 
+            onClick={() => setIsJsonOpen(!isJsonOpen)}
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm transition-colors ${isJsonOpen ? 'bg-purple-600 text-white' : 'bg-[#3d3d3d] hover:bg-[#4d4d4d]'}`}
+          >
+            <FileJson className="w-4 h-4" />
+            {isJsonOpen ? 'Close JSON' : 'Edit JSON'}
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button onClick={() => handleZoom(-0.1)} className="p-2 hover:bg-[#3d3d3d] rounded-md" title="Zoom Out">
+            <ZoomOut className="w-4 h-4" />
+          </button>
+          <span className="text-xs font-mono w-12 text-center">{Math.round(transform.scale * 100)}%</span>
+          <button onClick={() => handleZoom(0.1)} className="p-2 hover:bg-[#3d3d3d] rounded-md" title="Zoom In">
+            <ZoomIn className="w-4 h-4" />
+          </button>
+          <button onClick={() => setTransform({ x: 0, y: 0, scale: 1 })} className="p-2 hover:bg-[#3d3d3d] rounded-md ml-2" title="Reset View">
+            <Move className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* Main Content Area */}
+      <div className="flex-1 relative overflow-hidden flex">
+        
+        {/* JSON Editor Panel */}
+        {isJsonOpen && (
+          <div className="w-1/3 min-w-[300px] max-w-[600px] bg-[#252525] border-r border-gray-700 flex flex-col z-20 shadow-xl absolute h-full left-0 top-0 transition-all">
+            <div className="p-3 border-b border-gray-700 flex justify-between items-center bg-[#2d2d2d]">
+              <h3 className="font-semibold text-sm">Workflow JSON</h3>
+              <div className="flex gap-2">
+                <button onClick={handleLoadJson} className="flex items-center gap-1 bg-green-600 hover:bg-green-500 text-white px-3 py-1 rounded text-xs">
+                  <Upload className="w-3 h-3" /> Load
+                </button>
+              </div>
+            </div>
+            <textarea 
+              className="flex-1 bg-[#1e1e1e] text-green-400 font-mono text-xs p-4 focus:outline-none resize-none"
+              value={jsonInput}
+              onChange={(e) => setJsonInput(e.target.value)}
+              spellCheck={false}
+            />
+          </div>
+        )}
+
+        {/* Graph Canvas */}
+        <div 
+          ref={containerRef}
+          className="flex-1 relative bg-[#202020] cursor-grab active:cursor-grabbing overflow-hidden"
+          onWheel={handleWheel}
+          onMouseDown={handleMouseDown}
+          onMouseMove={handleMouseMove}
+          onMouseUp={handleMouseUp}
+          onMouseLeave={handleMouseUp}
+          style={{
+            backgroundImage: 'radial-gradient(#333 1px, transparent 1px)',
+            backgroundSize: `${20 * transform.scale}px ${20 * transform.scale}px`,
+            backgroundPosition: `${transform.x}px ${transform.y}px`
+          }}
+        >
+          <div 
+            className="absolute origin-top-left"
+            style={{
+              transform: `translate(${transform.x}px, ${transform.y}px) scale(${transform.scale})`,
+            }}
+          >
+            {/* Connection Layer (SVG) */}
+            <svg className="absolute top-0 left-0 pointer-events-none overflow-visible w-full h-full z-0">
+              {renderLinks}
+            </svg>
+
+            {/* Nodes Layer */}
+            {graph.nodes.map(node => (
+              <Node 
+                key={node.id} 
+                data={node} 
+                scale={transform.scale}
+                onRegisterSocket={handleRegisterSocket}
+                onDragStart={handleNodeDragStart}
+              />
+            ))}
+          </div>
+
+          {/* Controls Hint */}
+          <div className="absolute bottom-4 right-4 bg-black/50 backdrop-blur px-3 py-2 rounded text-[10px] text-gray-400 pointer-events-none select-none">
+            <p>Middle Click or Shift+Drag to Pan</p>
+            <p>Scroll to Zoom</p>
+            <p>Drag header to Move Node</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
