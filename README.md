@@ -29,6 +29,26 @@
 
 ---
 
+## Video Demonstration
+
+Watch this short video for a complete walkthrough of the installation process and a demonstration of the basic face swap workflow in ComfyUI.
+
+> **NOTE**: Please replace the placeholder link below with your actual video link and thumbnail image.
+
+[![Video Thumbnail Placeholder](https://img.youtube.com/vi/YOUR_VIDEO_ID/0.jpg)](YOUR_VIDEO_LINK)
+
+---
+
+## Why a Sandboxed Environment?
+
+This project uses a sandboxed environment (Python Virtual Environment - `venv`) to ensure a clean, stable, and secure setup:
+
+- **No System Pollution**: All dependencies (including large AI libraries) are installed only within the project folder, leaving your main Windows Python installation untouched.
+- **Easy Cleanup**: To uninstall, simply delete the project folder. No registry entries or system files are affected.
+- **Version Isolation**: Prevents conflicts with other Python projects on your machine.
+
+---
+
 ## Quick Start
 
 ### Prerequisites
@@ -96,7 +116,7 @@ ComfyUI-Local-FaceSwap-Automation/
 ├── workflows/                  # Pre-configured ComfyUI workflows
 │   ├── basic_faceswap.json     # Image-to-image workflow
 │   └── video_faceswap.json     # Video processing workflow
-├── scripts/
+└── scripts/
     ├── setup_safe.ps1          # Source script
     └── run_ui.bat              # Source script
 ```
