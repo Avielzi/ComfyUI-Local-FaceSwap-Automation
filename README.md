@@ -84,6 +84,10 @@ Explore, inspect, and edit your ComfyUI workflows with our built-in interactive 
 
 ---
 
+## ⚖️ Responsible Use
+
+This project is intended for local, consent-based creative and research use. Only process images and video of yourself or of people who gave you explicit permission. Do not use it to impersonate anyone, mislead others, harass, or create sexual or defamatory content. Label synthetic media clearly when you share it, and follow the laws and platform rules that apply to you. The author is not responsible for misuse.
+
 ## ⭐ Show Your Support
 
 If this automation makes your AI workflow easier, please consider giving us a star! It helps us keep the project maintained and updated. 🌟
