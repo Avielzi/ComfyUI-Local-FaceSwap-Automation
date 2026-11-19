@@ -11,6 +11,7 @@
 | `comfy-workflow-architect` | ComfyUI JSON workflows & visualizer | read, edit, write, run | `workflows/*.json`, `docs/index.html` |
 | `comfy-docs-bilingual` | EN/HE documentation & changelog | read, edit, write | `README.md`, `README.he.md`, `CHANGELOG.md`, `CONTRIBUTING.md` |
 | `comfy-qa-reviewer` | Read-only PS/JSON/security verifier | read, run | PowerShell AST check, JSON validity, security & blind review |
+| `comfy-security-supplychain` | Read-only Windows PS/BAT localhost & supply-chain guard | read, run | `setup_safe.ps1`, `run_ui.bat`, localhost bind defaults, model origin/SHA256 |
 
 ## Local Verification Gate
 1. Parse `scripts/*.ps1` with `[System.Management.Automation.Language.Parser]::ParseFile`.

@@ -1,4 +1,4 @@
-# ComfyUI Face Swap Setup Script (PowerShell)
+﻿# ComfyUI Face Swap Setup Script (PowerShell)
 # Secure, sandboxed installation with venv isolation
 # Author: System Administrator
 # Version: 1.0.0
@@ -10,7 +10,8 @@ param(
     [bool]$EnableVideoSupport = $true,
     [bool]$EnableFaceSwap = $true,
     [string]$ModelSource = "https://huggingface.co/facefusion/models/resolve/main",
-    [string]$CustomModelUrl = ""
+    [string]$CustomModelUrl = "",
+    [switch]$BindLan = $false
 )
 
 # ============================================================================
@@ -19,6 +20,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $WarningPreference = "Continue"
+$listenAddress = if ($BindLan) { "0.0.0.0" } else { "127.0.0.1" }
 
 # Color output for better readability
 function Write-Status {
@@ -42,6 +44,7 @@ Write-Status "Installation Path: $InstallPath" "Info"
 Write-Status "Video Support: $EnableVideoSupport" "Info"
 Write-Status "Face Swap (ReActor): $EnableFaceSwap" "Info"
 Write-Status "Model Source: $(if ($CustomModelUrl) { $CustomModelUrl } else { $ModelSource })" "Info"
+Write-Status "UI Bind Address: ${listenAddress}:8188 $(if ($BindLan) { '(LAN opt-in enabled)' } else { '(localhost only - safe default)' })" "Info"
 Write-Status "" "Info"
 
 # Check if running as Administrator
@@ -318,8 +321,8 @@ echo.
 echo Starting ComfyUI UI Server...
 echo.
 
-REM Launch ComfyUI with preview method
-python main.py --listen --preview-method auto
+REM Launch ComfyUI with safe localhost default (0.0.0.0 only if -BindLan was passed)
+python main.py --listen $listenAddress --port 8188 --preview-method auto
 
 if errorlevel 1 (
     echo.

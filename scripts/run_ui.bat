@@ -11,14 +11,19 @@ REM ========================================================================
 REM Configuration
 REM ========================================================================
 
-REM Installation path (should match setup_safe.ps1 InstallPath)
-set INSTALL_PATH={{INSTALL_PATH}}
-set COMFYUI_PATH=%INSTALL_PATH%\ComfyUI
-set VENV_PATH=%COMFYUI_PATH%\venv
-set ACTIVATE_SCRIPT=%VENV_PATH%\Scripts\activate.bat
+REM Installation path (optional 1st argument; defaults to setup_safe.ps1 default)
+REM Pass --lan as 1st or 2nd argument to bind 0.0.0.0 instead of 127.0.0.1
+set "INSTALL_PATH=%~1"
+set "UI_HOST=127.0.0.1"
+if /I "%~1"=="--lan" set "INSTALL_PATH=C:\ComfyUI-Setup"
+if /I "%~1"=="--lan" set "UI_HOST=0.0.0.0"
+if /I "%~2"=="--lan" set "UI_HOST=0.0.0.0"
+if "%INSTALL_PATH%"=="" set "INSTALL_PATH=C:\ComfyUI-Setup"
+set "COMFYUI_PATH=%INSTALL_PATH%\ComfyUI"
+set "VENV_PATH=%COMFYUI_PATH%\venv"
+set "ACTIVATE_SCRIPT=%VENV_PATH%\Scripts\activate.bat"
 
 REM UI Server configuration
-set UI_HOST=127.0.0.1
 set UI_PORT=8188
 set UI_URL=http://%UI_HOST%:%UI_PORT%
 
@@ -113,9 +118,10 @@ if errorlevel 1 (
 
 REM Launch ComfyUI with UI
 REM Arguments:
-REM   --listen       : Listen on all network interfaces (0.0.0.0)
+REM   --listen %UI_HOST%    : Bind address (127.0.0.1 localhost by default; pass --lan for 0.0.0.0)
+REM   --port %UI_PORT%      : Port number (default 8188)
 REM   --preview-method auto : Automatically select best preview method
-python main.py --listen --preview-method auto
+python main.py --listen %UI_HOST% --port %UI_PORT% --preview-method auto
 
 if errorlevel 1 (
     echo.
