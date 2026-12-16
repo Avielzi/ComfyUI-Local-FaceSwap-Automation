@@ -1,0 +1,194 @@
+{
+ "schema_version": 1,
+ "generator": ".claude/repo-map/repo_map.py",
+ "nodes": [
+  {
+   "id": ".claude/settings.json",
+   "folder": ".claude",
+   "kind": "config",
+   "status": "",
+   "name": "",
+   "title": "",
+   "description": "",
+   "last_verified": ""
+  },
+  {
+   "id": ".gitattributes",
+   "folder": ".",
+   "kind": "asset",
+   "status": "",
+   "name": "",
+   "title": "",
+   "description": "",
+   "last_verified": ""
+  },
+  {
+   "id": ".gitignore",
+   "folder": ".",
+   "kind": "asset",
+   "status": "",
+   "name": "",
+   "title": "",
+   "description": "",
+   "last_verified": ""
+  },
+  {
+   "id": "CHANGELOG.md",
+   "folder": ".",
+   "kind": "doc",
+   "status": "",
+   "name": "",
+   "title": "Changelog",
+   "description": "",
+   "last_verified": ""
+  },
+  {
+   "id": "CONTRIBUTING.md",
+   "folder": ".",
+   "kind": "doc",
+   "status": "",
+   "name": "",
+   "title": "Contributing to ComfyUI Local Face Swap Automation",
+   "description": "",
+   "last_verified": ""
+  },
+  {
+   "id": "LICENSE",
+   "folder": ".",
+   "kind": "asset",
+   "status": "",
+   "name": "",
+   "title": "",
+   "description": "",
+   "last_verified": ""
+  },
+  {
+   "id": "README.he.md",
+   "folder": ".",
+   "kind": "doc",
+   "status": "",
+   "name": "",
+   "title": "🎭 ComfyUI אוטומציה מקומית להחלפת פנים",
+   "description": "",
+   "last_verified": ""
+  },
+  {
+   "id": "README.md",
+   "folder": ".",
+   "kind": "doc",
+   "status": "",
+   "name": "",
+   "title": "🎭 ComfyUI Local Face Swap Automation",
+   "description": "",
+   "last_verified": ""
+  },
+  {
+   "id": "docs/index.html",
+   "folder": "docs",
+   "kind": "asset",
+   "status": "",
+   "name": "",
+   "title": "",
+   "description": "",
+   "last_verified": ""
+  },
+  {
+   "id": "docs/visualizer-preview.png",
+   "folder": "docs",
+   "kind": "asset",
+   "status": "",
+   "name": "",
+   "title": "",
+   "description": "",
+   "last_verified": ""
+  },
+  {
+   "id": "scripts/run_ui.bat",
+   "folder": "scripts",
+   "kind": "asset",
+   "status": "",
+   "name": "",
+   "title": "",
+   "description": "",
+   "last_verified": ""
+  },
+  {
+   "id": "scripts/setup_safe.ps1",
+   "folder": "scripts",
+   "kind": "asset",
+   "status": "",
+   "name": "",
+   "title": "",
+   "description": "",
+   "last_verified": ""
+  },
+  {
+   "id": "workflows/basic_faceswap.json",
+   "folder": "workflows",
+   "kind": "config",
+   "status": "",
+   "name": "",
+   "title": "",
+   "description": "",
+   "last_verified": ""
+  },
+  {
+   "id": "workflows/video_faceswap.json",
+   "folder": "workflows",
+   "kind": "config",
+   "status": "",
+   "name": "",
+   "title": "",
+   "description": "",
+   "last_verified": ""
+  }
+ ],
+ "edges": [
+  {
+   "source": "CHANGELOG.md",
+   "target": "CONTRIBUTING.md",
+   "kind": "link"
+  },
+  {
+   "source": "README.he.md",
+   "target": "README.md",
+   "kind": "link"
+  },
+  {
+   "source": "README.he.md",
+   "target": "workflows/basic_faceswap.json",
+   "kind": "link"
+  },
+  {
+   "source": "README.he.md",
+   "target": "workflows/video_faceswap.json",
+   "kind": "link"
+  },
+  {
+   "source": "README.md",
+   "target": "README.he.md",
+   "kind": "link"
+  },
+  {
+   "source": "README.md",
+   "target": "docs/visualizer-preview.png",
+   "kind": "link"
+  },
+  {
+   "source": "README.md",
+   "target": "workflows/basic_faceswap.json",
+   "kind": "link"
+  },
+  {
+   "source": "README.md",
+   "target": "workflows/video_faceswap.json",
+   "kind": "link"
+  }
+ ],
+ "broken_refs": [
+  {
+   "source": "CONTRIBUTING.md",
+   "ref": "docs/"
+  }
+ ]
+}
